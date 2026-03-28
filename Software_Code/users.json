@@ -1,0 +1,79 @@
+{
+  "demo@example.com": {
+    "email": "demo@example.com",
+    "firstName": "Demo",
+    "lastName": "User",
+    "phone": "+1 234 567 8900",
+    "password": "d3ad9315b7be5dd53b31a273b3b3aba5defe700808305aa16a3062b76658a791",
+    "created_at": "2026-03-23T00:30:29.186228"
+  },
+  "nikhilgolait1@gmail.com": {
+    "email": "nikhilgolait1@gmail.com",
+    "firstName": "Nikhil",
+    "lastName": "Golait",
+    "phone": "",
+    "password": "e2f9b62cb54322c8a2aeefed954818ccd2232469b52d241c53b260699c8c4317",
+    "created_at": "2026-03-23T10:12:08.254574"
+  },
+  "nikhilgolait7@gmail.com": {
+    "email": "nikhilgolait7@gmail.com",
+    "password": "e2f9b62cb54322c8a2aeefed954818ccd2232469b52d241c53b260699c8c4317",
+    "fullName": "Nik",
+    "dob": "2005-05-12",
+    "age": "20",
+    "gender": "male",
+    "weight": "60",
+    "height": "140",
+    "phone": "7796747426",
+    "emergencyContact": "7796747426",
+    "state": "Maharashtra",
+    "address": "daryapur",
+    "medicalConditions": [
+      "other"
+    ],
+    "severity": "low",
+    "created_at": "2026-03-23T16:30:23.056793"
+  },
+  "nikhilgolait2@gmail.com": {
+    "email": "nikhilgolait2@gmail.com",
+    "password": "c5a967050f53f253538209085388e0ac7790ca5deca8fdab77f55fc887b5d685",
+    "fullName": "Nik",
+    "firstName": "Nik",
+    "lastName": "",
+    "dob": "2026-03-12",
+    "age": "0",
+    "gender": "male",
+    "weight": "18",
+    "height": "66",
+    "phone": "+917796747426",
+    "emergencyContact": "165656",
+    "state": "Maharashtra",
+    "address": "Gandhi nagar banosa, Daryapur, Amravati",
+    "medicalConditions": [
+      "asthma"
+    ],
+    "severity": "medium",
+    "created_at": "2026-03-24T18:44:40.400915"
+  },
+  "shreyapoharkar15@gmail.com": {
+    "email": "shreyapoharkar15@gmail.com",
+    "password": "1e0ef04de625e42c81bee17697c911bbd107988e06fe9f0229ddde2600897fba",
+    "fullName": "Shreya Poharkar",
+    "firstName": "Shreya",
+    "lastName": "Poharkar",
+    "dob": "2007-06-15",
+    "age": "18",
+    "gender": "female",
+    "weight": "50",
+    "height": "145",
+    "phone": "+917276691315",
+    "emergencyContact": "+917276691315",
+    "state": "Maharashtra",
+    "address": "telhara dist.akola",
+    "medicalConditions": [
+      "other"
+    ],
+    "severity": "medium",
+    "created_at": "2026-03-24T18:48:42.146796"
+  }
+}

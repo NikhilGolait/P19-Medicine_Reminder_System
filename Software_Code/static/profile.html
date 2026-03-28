@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediRemind | My Profile</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .profile-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 30px;
+            background: var(--surface);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+        }
+        .profile-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        .profile-avatar i {
+            font-size: 50px;
+            color: white;
+        }
+        .profile-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .info-card {
+            background: var(--bg);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .info-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+        .info-value {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        .medical-conditions {
+            grid-column: span 2;
+        }
+        .condition-tag {
+            display: inline-block;
+            padding: 5px 12px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 5px;
+        }
+        .severity-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .severity-low { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .severity-medium { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .severity-high { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        @media (max-width: 768px) {
+            .profile-info { grid-template-columns: 1fr; }
+            .medical-conditions { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-pills"></i>
+            <span>MediRemind Pro</span>
+        </div>
+        <div class="nav-menu">
+            <button class="theme-toggle-btn" id="themeToggle">
+                <i class="fas fa-moon"></i>
+                <i class="fas fa-sun"></i>
+            </button>
+            <a href="/" style="text-decoration: none; color: var(--text);">
+                <button class="user-btn">Back to Dashboard</button>
+            </a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="profile-container" id="profileContainer">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <h2 id="profileName">Loading...</h2>
+                <p id="profileEmail">Loading...</p>
+            </div>
+            <div class="profile-info" id="profileInfo">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        async function loadProfile() {
+            try {
+                const response = await fetch('/api/check-auth');
+                const data = await response.json();
+                
+                if (data.authenticated) {
+                    const user = data.user;
+                    document.getElementById('profileName').textContent = user.fullName || `${user.firstName} ${user.lastName}`;
+                    document.getElementById('profileEmail').textContent = user.email;
+                    
+                    const severityClass = user.severity === 'low' ? 'severity-low' : 
+                                          user.severity === 'medium' ? 'severity-medium' : 'severity-high';
+                    
+                    const conditionsHtml = (user.medicalConditions || []).map(cond => 
+                        `<span class="condition-tag">${cond.replace('_', ' ').toUpperCase()}</span>`
+                    ).join('');
+                    
+                    document.getElementById('profileInfo').innerHTML = `
+                        <div class="info-card">
+                            <div class="info-label"><i class="fas fa-calendar"></i> Date of Birth</div>
+                            <div class="info-value">${user.dob || 'Not provided'}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label"><i class="fas fa-birthday-cake"></i> Age</div>
+                            <div class="info-value">${user.age || 'Not provided'}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label"><i class="fas fa-venus-mars"></i> Gender</div>
+                            <div class="info-value">${user.gender ? user.gender.charAt(0).toUpperCase() + user.gender.slice(1) : 'Not provided'}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label"><i class="fas fa-weight"></i> Weight / Height</div>
+                            <div class="info-value">${user.weight || '?'} kg / ${user.height || '?'} cm</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label"><i class="fas fa-phone"></i> Phone</div>
+                            <div class="info-value">${user.phone || 'Not provided'}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label"><i class="fas fa-ambulance"></i> Emergency Contact</div>
+                            <div class="info-value">${user.emergencyContact || 'Not provided'}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label"><i class="fas fa-map-marker-alt"></i> Location</div>
+                            <div class="info-value">${user.state || ''} ${user.address || ''}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label"><i class="fas fa-chart-line"></i> Severity</div>
+                            <div class="info-value"><span class="severity-badge ${severityClass}">${user.severity ? user.severity.toUpperCase() : 'Not set'}</span></div>
+                        </div>
+                        <div class="info-card medical-conditions">
+                            <div class="info-label"><i class="fas fa-stethoscope"></i> Medical Conditions</div>
+                            <div class="info-value">${conditionsHtml || 'None reported'}</div>
+                        </div>
+                    `;
+                } else {
+                    window.location.href = '/static/login.html';
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                window.location.href = '/static/login.html';
+            }
+        }
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            localStorage.setItem('theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        }
+        
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+        
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.body.className = savedTheme + '-theme';
+        
+        loadProfile();
+    </script>
+</body>
+</html>

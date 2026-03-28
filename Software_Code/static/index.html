@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediRemind Pro | Medicine Reminder System</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-pills"></i>
+            <span>MediRemind Pro</span>
+        </div>
+        <div class="nav-menu">
+            <button class="theme-toggle-btn" id="themeToggle">
+                <i class="fas fa-moon"></i>
+                <i class="fas fa-sun"></i>
+            </button>
+            <div class="user-menu">
+                <button class="user-btn" id="userMenuBtn">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userName">Loading...</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="user-dropdown" id="userDropdown">
+                    <a href="#" onclick="showProfile()"><i class="fas fa-user"></i> Profile</a>
+                    <a href="#" onclick="showSettings()"><i class="fas fa-cog"></i> Settings</a>
+                    <a href="#" onclick="exportData()"><i class="fas fa-download"></i> Export Data</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Header with Welcome -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>Medicine Dashboard</h1>
+                    <p class="welcome-message">Welcome back, <span id="welcomeUser">User</span>!</p>
+                </div>
+                <div class="datetime">
+                    <div class="time" id="currentTime">--:--:--</div>
+                    <div class="date" id="currentDate">---, -- --- ----</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- System Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <i class="fas fa-circle green"></i>
+                <span id="systemStatus">System Online</span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-wifi"></i>
+                <span id="wifiSignal">WiFi: Checking...</span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-cloud"></i>
+                <span id="cloudStatus">Connecting to ThingSpeak...</span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-sync-alt"></i>
+                <span id="lastUpdate">Updating...</span>
+            </div>
+            <button class="refresh-btn" onclick="refreshData()">
+                <i class="fas fa-redo-alt"></i> Refresh
+            </button>
+        </div>
+
+        <!-- Quick Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card" onclick="showMedicineDetails()">
+                <div class="stat-icon blue">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Medicines Present</span>
+                    <span class="stat-value" id="takenToday">0/4</span>
+                </div>
+            </div>
+            <div class="stat-card" onclick="showMissedDetails()">
+                <div class="stat-icon orange">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Missing Medicines</span>
+                    <span class="stat-value" id="activeAlerts">0</span>
+                </div>
+            </div>
+            <div class="stat-card" onclick="showNextDose()">
+                <div class="stat-icon green">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Next Dose</span>
+                    <span class="stat-value" id="nextDose">--:--</span>
+                </div>
+            </div>
+            <div class="stat-card" onclick="showBoxStatus()">
+                <div class="stat-icon purple">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Boxes Active</span>
+                    <span class="stat-value" id="medicinesCount">0/4</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medicine Status Section -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-pills"></i> Medicine Status</h2>
+                <span class="badge" id="onlineStatus">Loading...</span>
+            </div>
+            <div class="medicines-grid" id="medicinesGrid">
+                <div class="loading-placeholder">Loading medicine data...</div>
+            </div>
+        </div>
+
+        <!-- Missed Medicine Alerts Timeline -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-history"></i> Event Timeline</h2>
+                <button class="btn-icon" onclick="clearAlerts()" title="Clear all alerts">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+            <div class="timeline" id="missedAlerts">
+                <div class="timeline-item info">
+                    <i class="fas fa-info-circle"></i>
+                    <span>No events yet. Waiting for data...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="card-header">
+                <h2><i class="fas fa-sliders-h"></i> Control Panel</h2>
+                <span class="badge">Settings</span>
+            </div>
+            
+            <div class="control-panel-grid">
+                <!-- Box Selection -->
+                <div class="control-card">
+                    <h3><i class="fas fa-cubes"></i> Box Selection</h3>
+                    <div class="box-selector-horizontal">
+                        <label class="checkbox-card">
+                            <input type="checkbox" id="selectAll" checked onchange="toggleAllBoxes()">
+                            <div class="checkbox-content">
+                                <i class="fas fa-cubes"></i>
+                                <span>All</span>
+                            </div>
+                        </label>
+                        <label class="checkbox-card">
+                            <input type="checkbox" id="box1" class="box-checkbox" checked onchange="updateBoxSelection()">
+                            <div class="checkbox-content">
+                                <i class="fas fa-capsules"></i>
+                                <span>Box 1</span>
+                            </div>
+                        </label>
+                        <label class="checkbox-card">
+                            <input type="checkbox" id="box2" class="box-checkbox" checked onchange="updateBoxSelection()">
+                            <div class="checkbox-content">
+                                <i class="fas fa-tablets"></i>
+                                <span>Box 2</span>
+                            </div>
+                        </label>
+                        <label class="checkbox-card">
+                            <input type="checkbox" id="box3" class="box-checkbox" checked onchange="updateBoxSelection()">
+                            <div class="checkbox-content">
+                                <i class="fas fa-syringe"></i>
+                                <span>Box 3</span>
+                            </div>
+                        </label>
+                        <label class="checkbox-card">
+                            <input type="checkbox" id="box4" class="box-checkbox" checked onchange="updateBoxSelection()">
+                            <div class="checkbox-content">
+                                <i class="fas fa-prescription-bottle"></i>
+                                <span>Box 4</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Schedule Settings -->
+                <div class="control-card">
+                    <h3><i class="fas fa-calendar-alt"></i> Schedule Settings</h3>
+                    <div class="schedule-grid" id="scheduleGrid">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                    <div class="schedule-actions">
+                        <button class="btn-primary" onclick="saveSchedule()">
+                            <i class="fas fa-save"></i> Save to Cloud
+                        </button>
+                        <button class="btn-secondary" onclick="resetSchedule()">
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Emergency Contacts -->
+                <div class="control-card">
+                    <h3><i class="fas fa-phone-alt"></i> Emergency Contacts</h3>
+                    <div class="contacts-list" id="contactsList">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                    <button class="btn-secondary" onclick="addContact()">
+                        <i class="fas fa-plus"></i> Add Contact
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Button -->
+    <div class="emergency-button" onclick="triggerEmergency()">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>EMERGENCY</span>
+    </div>
+
+    <!-- Emergency Modal -->
+    <div class="modal" id="emergencyModal">
+        <div class="modal-content emergency-modal">
+            <div class="modal-header emergency">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h2>EMERGENCY MODE ACTIVE</h2>
+            </div>
+            <div class="modal-body">
+                <p>Emergency alerts have been sent to all contacts.</p>
+                <p id="emergencyTime">Triggered at: --:--</p>
+                <div class="emergency-actions">
+                    <button class="btn-primary emergency-btn" onclick="acknowledgeEmergency()">
+                        <i class="fas fa-check-circle"></i> Acknowledge & Resolve
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div class="modal" id="contactModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> Edit Contact</h2>
+                <button class="modal-close" onclick="closeModal('contactModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="contactName" placeholder="Enter name">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="contactPhone" placeholder="Enter phone number">
+                    </div>
+                    <div class="form-group">
+                        <label>Relationship</label>
+                        <input type="text" id="contactRelation" placeholder="e.g., Spouse, Doctor">
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%;">Save Contact</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
