@@ -28,7 +28,6 @@
                 </button>
                 <div class="user-dropdown" id="userDropdown">
                     <a href="#" onclick="showProfile()"><i class="fas fa-user"></i> Profile</a>
-                    <a href="#" onclick="showSettings()"><i class="fas fa-cog"></i> Settings</a>
                     <a href="#" onclick="exportData()"><i class="fas fa-download"></i> Export Data</a>
                     <div class="dropdown-divider"></div>
                     <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
@@ -111,6 +110,37 @@
                 <div class="stat-info">
                     <span class="stat-label">Boxes Active</span>
                     <span class="stat-value" id="medicinesCount">0/4</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Profile Card -->
+        <div class="card profile-card">
+            <div class="profile-card-header">
+                <div class="profile-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="profile-info-main">
+                    <h2 id="profileName">Loading...</h2>
+                    <p id="profileEmail" class="profile-email">--</p>
+                </div>
+            </div>
+            <div class="profile-details-grid">
+                <div class="profile-detail">
+                    <span class="detail-label"><i class="fas fa-phone"></i> Phone</span>
+                    <span class="detail-value" id="profilePhone">--</span>
+                </div>
+                <div class="profile-detail">
+                    <span class="detail-label"><i class="fas fa-birthday-cake"></i> Age</span>
+                    <span class="detail-value" id="profileAge">--</span>
+                </div>
+                <div class="profile-detail">
+                    <span class="detail-label"><i class="fas fa-venus-mars"></i> Gender</span>
+                    <span class="detail-value" id="profileGender">--</span>
+                </div>
+                <div class="profile-detail">
+                    <span class="detail-label"><i class="fas fa-map-marker-alt"></i> Location</span>
+                    <span class="detail-value" id="profileLocation">--</span>
                 </div>
             </div>
         </div>

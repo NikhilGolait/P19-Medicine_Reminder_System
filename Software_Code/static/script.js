@@ -216,12 +216,27 @@ async function loadUserData() {
                 welcomeName = 'User';
             }
             
-            // Update UI elements
+            // Update UI elements - Navbar
             const userNameSpan = document.getElementById('userName');
             const welcomeUserSpan = document.getElementById('welcomeUser');
             
             if (userNameSpan) userNameSpan.textContent = displayName;
             if (welcomeUserSpan) welcomeUserSpan.textContent = welcomeName;
+            
+            // Update Profile Card
+            const profileName = document.getElementById('profileName');
+            const profileEmail = document.getElementById('profileEmail');
+            const profilePhone = document.getElementById('profilePhone');
+            const profileAge = document.getElementById('profileAge');
+            const profileGender = document.getElementById('profileGender');
+            const profileLocation = document.getElementById('profileLocation');
+            
+            if (profileName) profileName.textContent = displayName;
+            if (profileEmail) profileEmail.textContent = currentUser.email || '--';
+            if (profilePhone) profilePhone.textContent = currentUser.phone || '--';
+            if (profileAge) profileAge.textContent = currentUser.age || '--';
+            if (profileGender) profileGender.textContent = (currentUser.gender || '--').charAt(0).toUpperCase() + (currentUser.gender || '--').slice(1);
+            if (profileLocation) profileLocation.textContent = currentUser.state || '--';
             
             console.log('User loaded:', displayName);
         } else {
@@ -431,6 +446,9 @@ function renderContacts() {
             </div>
             <button class="edit-contact" onclick="editContact(${i})">
                 <i class="fas fa-edit"></i>
+            </button>
+            <button class="delete-contact" onclick="deleteContact(${i})" title="Delete contact">
+                <i class="fas fa-trash"></i>
             </button>
         `;
         list.appendChild(item);
@@ -689,6 +707,28 @@ function editContact(index) {
     modal.classList.add('show');
 }
 
+async function deleteContact(index) {
+    if (confirm('Are you sure you want to delete this contact?')) {
+        const contact = emergencyContacts[index];
+        try {
+            const response = await fetch(`/api/contacts?id=${contact.id}`, {
+                method: 'DELETE'
+            });
+            const result = await response.json();
+            if (result.success) {
+                await fetchEmergencyContacts();
+                renderContacts();
+                showToast('Contact deleted successfully', 'success');
+            } else {
+                showToast('Failed to delete contact', 'error');
+            }
+        } catch (error) {
+            console.error('Error deleting contact:', error);
+            showToast('Error deleting contact', 'error');
+        }
+    }
+}
+
 // ==================== UTILITY FUNCTIONS ====================
 function useDemoData() {
     medicines.forEach(med => {
@@ -754,6 +794,7 @@ window.triggerEmergency = triggerEmergency;
 window.acknowledgeEmergency = acknowledgeEmergency;
 window.addContact = addContact;
 window.editContact = editContact;
+window.deleteContact = deleteContact;
 window.clearAlerts = clearAlerts;
 window.refreshData = refreshData;
 window.closeModal = closeModal;

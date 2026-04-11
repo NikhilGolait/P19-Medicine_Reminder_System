@@ -6,10 +6,29 @@ import os
 from datetime import datetime
 import hashlib
 import time
+from dotenv import load_dotenv
+from twilio.rest import Client
+
+# Load environment variables from .env file
+load_dotenv()
 
 app = Flask(__name__, static_folder='static')
 app.secret_key = 'your-secret-key-here-change-in-production'
 CORS(app)
+
+# ==================== TWILIO CONFIGURATION ====================
+TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID")
+TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN")
+TWILIO_PHONE_NUMBER = os.environ.get("TWILIO_PHONE_NUMBER")
+
+# Check if Twilio is configured
+TWILIO_CONFIGURED = TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN and TWILIO_PHONE_NUMBER
+
+if TWILIO_CONFIGURED:
+    print("✓ Twilio configured successfully")
+else:
+    print("⚠️ Twilio not configured. SMS alerts will be disabled.")
+    print("   Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and TWILIO_PHONE_NUMBER in .env file")
 
 # ==================== THINGSPEAK CONFIGURATION ====================
 THINGSPEAK_CONFIG = {
@@ -167,6 +186,7 @@ def check_auth():
                 user['lastName'] = ''
         return jsonify({'authenticated': True, 'user': user})
     return jsonify({'authenticated': False})
+
 # ==================== THINGSPEAK API PROXY ====================
 @app.route('/api/thingspeak/read')
 def thingspeak_read():
@@ -382,7 +402,7 @@ def manage_alerts():
         save_alerts([])
         return jsonify({'success': True})
 
-# ==================== EMERGENCY TRIGGER ====================
+# ==================== EMERGENCY TRIGGER WITH TWILIO ====================
 @app.route('/api/emergency', methods=['POST'])
 def trigger_emergency():
     try:
@@ -391,6 +411,7 @@ def trigger_emergency():
         
         contacts = load_contacts()
         
+        # Log emergency to alerts.json
         alerts = load_alerts()
         alerts.append({
             'type': 'danger',
@@ -401,16 +422,54 @@ def trigger_emergency():
         save_alerts(alerts)
         
         print(f"\n🚨 EMERGENCY TRIGGERED: {reason}")
+        
+        # Prepare emergency message
+        message_body = f"🚨 EMERGENCY ALERT from MediRemind\nPatient: {session.get('user', {}).get('fullName', 'Unknown')}\nReason: {reason}\nTime: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\nPlease check on the patient immediately!"
+        
+        # Send SMS using Twilio if configured
+        sms_sent = False
+        if TWILIO_CONFIGURED and contacts:
+            try:
+                client = Client(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN)
+                
+                for contact in contacts:
+                    try:
+                        # Ensure phone number has proper format (add + if missing)
+                        phone_number = contact['phone']
+                        if not phone_number.startswith('+'):
+                            phone_number = '+91' + phone_number
+                        
+                        message = client.messages.create(
+                            body=message_body,
+                            from_=TWILIO_PHONE_NUMBER,
+                            to=phone_number
+                        )
+                        print(f"  ✓ SMS sent to {contact['name']} ({contact['phone']}), SID: {message.sid}")
+                        sms_sent = True
+                    except Exception as e:
+                        print(f"  ✗ Failed to send SMS to {contact['phone']}: {str(e)}")
+                        
+            except Exception as e:
+                print(f"  ✗ Twilio client error: {str(e)}")
+        else:
+            if not TWILIO_CONFIGURED:
+                print("  ⚠️ Twilio not configured. SMS not sent.")
+            if not contacts:
+                print("  ⚠️ No emergency contacts found.")
+        
+        # Log to console (for demo)
         for contact in contacts:
-            print(f"  📱 Notifying: {contact['name']} ({contact['phone']})")
+            print(f"  📱 Would notify: {contact['name']} ({contact['phone']})")
         
         return jsonify({
             'success': True,
             'message': 'Emergency alert sent',
-            'contacts_notified': len(contacts)
+            'contacts_notified': len(contacts),
+            'sms_sent': sms_sent
         })
         
     except Exception as e:
+        print(f"✗ Emergency error: {str(e)}")
         return jsonify({
             'success': False,
             'error': str(e)
@@ -434,6 +493,9 @@ def health_check():
         'thingspeak': {
             'connected': thingspeak_online,
             'channel_id': THINGSPEAK_CONFIG['channel_id']
+        },
+        'twilio': {
+            'configured': TWILIO_CONFIGURED
         }
     })
 
@@ -453,6 +515,16 @@ if __name__ == '__main__':
     print("\n📡 ThingSpeak Configuration:")
     print(f"   Channel ID: {THINGSPEAK_CONFIG['channel_id']}")
     print(f"   API URL: {THINGSPEAK_CONFIG['api_url']}")
+    print("\n📱 Twilio Configuration:")
+    if TWILIO_CONFIGURED:
+        print(f"   ✓ Twilio configured")
+        print(f"   Phone Number: {TWILIO_PHONE_NUMBER}")
+    else:
+        print("   ⚠️ Twilio not configured. SMS alerts disabled.")
+        print("   To enable, create a .env file with:")
+        print("   TWILIO_ACCOUNT_SID=your_sid")
+        print("   TWILIO_AUTH_TOKEN=your_token")
+        print("   TWILIO_PHONE_NUMBER=+your_twilio_number")
     print("\n👤 Demo User Credentials:")
     print("   Email: demo@example.com")
     print("   Password: demo123")

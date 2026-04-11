@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "type": "danger",
+    "title": "EMERGENCY TRIGGERED",
+    "description": "Reason: Manual trigger from web dashboard",
+    "timestamp": "2026-04-11T10:03:49.111918"
+  },
+  {
+    "type": "danger",
+    "title": "EMERGENCY TRIGGERED",
+    "description": "Reason: Manual trigger from web dashboard",
+    "timestamp": "2026-04-11T10:05:32.425180"
+  }
+]
